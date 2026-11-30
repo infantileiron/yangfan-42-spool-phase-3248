@@ -8,7 +8,7 @@
   "downstream": "将已签发的复验窗口和值班员要复测的异常批号交给台架班。",
   "labels": {"datasets":"落纱相位记录","runs":"相位窗验算","results":"绕线架复验检查","handoff":"相位复验单","input":"编码器相位 CSV","action":"计算复验窗口"},
   "algorithm": "环形 von Mises 核密度与弧段概率质量",
-  "method": "每个参考相位贡献等权 von Mises 核，密度与 exp(64·cos(θ−θᵢ)) 成正比，使用 2πI₀(64) 归一化。以 1° 为间距枚举与输入宽度相同的弧段，借助周期 CDF 差计算概率质量。按局部极大的概率质量选至多 3 段，单段至少 12%，各段互不重叠，起止可跨 0°。用独立复验批的实际弧段命中率评估，总体至少 65%、每批至少 50%，与模型概率之差不超过 25 个百分点。窗口是台架复测位置建议。",
+  "method": "每个参考相位贡献等权 von Mises 核，密度与 exp(κ·cos(θ−θᵢ)) 成正比，使用 2πI₀(κ) 归一化。候选核浓度 24/40/64/96/144，按留一批验证的最低命中率逐架选模型，再用全部参考批拟合。以 1° 为间距枚举与输入宽度相同的弧段，借助周期 CDF 差计算概率质量。按局部极大的概率质量选至多 3 段，单段至少 12%，各段互不重叠，起止可跨 0°，过零窗口照常计命中。独立复验批不参与选模，仅用于验收：总体至少 65%、每批至少 50%，与模型概率之差不超过 25 个百分点。窗口是台架复测位置建议。",
   "seed_name": "蒲环_落纱触发相位复验_2026-11-29.csv",
   "scenario": ["08:15 检修员导出蒲环_落纱触发相位复验_2026-11-29.csv。","08:30 核查 3 台绕线架，每台两参考批 80 次和两复验批 50 次。","08:45 输入 42° 的固定复验窗宽。","08:50 核对 PH-R03 首选窗从 336° 至 18°，同时覆盖零位两侧。","09:05 将 PH-R07-V1 零命中偏移批交故障组复验。","09:20 复核员签发 PH-R03 和 PH-R11 复验窗。"],
   "columns": [
@@ -21,6 +21,7 @@
   "parameter": {"key":"window_width","label":"单个相位窗宽（°）","default":42,"min":18,"max":90,"step":1,"description":"每个复验窗按固定弧长搜索，360° 与零位连续。"},
   "result_columns": [
     {"key":"sample_id","label":"绕线架"},{"key":"windows","label":"合计相位窗"},
+    {"key":"concentration","label":"选中核浓度"},{"key":"holdout_rate","label":"留一批最低命中率"},
     {"key":"mass","label":"窗口概率质量"},{"key":"blind_share","label":"独立复验命中率"},
     {"key":"blind_count","label":"复验样本数"},{"key":"primary_center","label":"首选窗中心（°）"},
     {"key":"primary_wraps","label":"是否跨零位"},{"key":"decision","label":"复验决定"},{"key":"reason","label":"决定依据"}
@@ -33,6 +34,7 @@
       {"sample_id":"PH-R03","key":"primary_wraps","value":true},
       {"sample_id":"PH-R03","key":"primary_center","min":355,"max":359},
       {"sample_id":"PH-R03","key":"mass","min":0.98,"max":1.0},
+      {"sample_id":"PH-R03","key":"concentration","value":64},
       {"sample_id":"PH-R07","key":"decision","value":"复验故障组"},
       {"sample_id":"PH-R07","key":"blind_share","value":0.5},
       {"sample_id":"PH-R11","key":"windows","value":2}

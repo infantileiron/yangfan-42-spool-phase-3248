@@ -35,5 +35,13 @@ def review_view(review):
     }
 
 
+def release_view(release):
+    return {
+        "frame": release.frame, "run_id": release.run_id, "dataset_id": release.dataset_id,
+        "window_width": release.window_width, "windows": release.windows,
+        "reviewer": release.reviewer, "released_at": utc(release.updated_at),
+    }
+
+
 def audit_view(event):
     return {"actor": event.actor, "action": event.action, "subject": event.subject, "created_at": utc(event.created_at)}

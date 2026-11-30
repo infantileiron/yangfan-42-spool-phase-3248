@@ -6,7 +6,7 @@ from src.config.settings import Session
 from src.constants.workflow import Decision, Stage
 from src.models.review import Review
 from src.schemas.resources import review_view
-from src.services import runs
+from src.services import releases, runs
 from src.services.audit import record
 
 
@@ -39,4 +39,6 @@ def sign(run_id, body, reviewer):
             db.flush()
         except IntegrityError as exc:
             raise HTTPException(409, "此计算单已有交接决定。") from exc
+        if body.decision == Decision.APPROVE:
+            releases.apply(db, run, samples, reviewer)
         return review_view(review)

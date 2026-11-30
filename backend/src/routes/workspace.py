@@ -41,6 +41,7 @@ def queue_run(body: RunRequest, account=Depends(analyst)):
 router.add_api_route("/runs/{run_id}", workspace.run_details, methods=["GET"])
 router.add_api_route("/runs/{run_id}/csv", exports.download, methods=["GET"])
 router.add_api_route("/runs/{run_id}/handoff.csv", exports.signed_download, methods=["GET"])
+router.add_api_route("/handoff.csv", exports.current_handoff, methods=["GET"])
 
 
 @router.post("/runs/{run_id}/review", status_code=201)

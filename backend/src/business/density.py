@@ -9,17 +9,18 @@ CONCENTRATION = 64.0
 
 
 class CircularDensity:
-    def __init__(self, angles):
+    def __init__(self, angles, concentration=CONCENTRATION):
         self.samples = np.deg2rad(angles)
-        self.log_normalizer = log(2 * pi * i0(CONCENTRATION))
+        self.concentration = concentration
+        self.log_normalizer = log(2 * pi * i0(concentration))
 
     def pdf(self, degrees):
         delta = np.deg2rad(degrees)[..., None] - self.samples
-        return np.exp(CONCENTRATION * np.cos(delta) - self.log_normalizer).mean(axis=-1)
+        return np.exp(self.concentration * np.cos(delta) - self.log_normalizer).mean(axis=-1)
 
     def arc_mass(self, starts, width_deg):
         center_relative = np.deg2rad(starts)[..., None] - self.samples
         start = (center_relative + pi) % (2 * pi) - pi
         end = start + np.deg2rad(width_deg)
-        kernels = vonmises.cdf(end, CONCENTRATION) - vonmises.cdf(start, CONCENTRATION)
+        kernels = vonmises.cdf(end, self.concentration) - vonmises.cdf(start, self.concentration)
         return np.asarray(kernels).mean(axis=-1).clip(0, 1)

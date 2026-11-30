@@ -4,8 +4,14 @@ from fastapi.responses import FileResponse, Response
 from src.business.profile import PROFILE
 from src.config.settings import ARTIFACTS, Session
 from src.constants.workflow import Decision
-from src.services import reviews, runs
+from src.schemas.resources import release_view
+from src.services import releases, reviews, runs
 from src.utils.csv_data import render_csv
+
+HANDOFF_KEYS = [
+    "frame", "window", "center_deg", "start_deg", "end_deg", "wraps_zero",
+    "mass", "window_width", "run_id", "reviewer", "released_at",
+]
 
 
 def result_keys():
@@ -39,4 +45,26 @@ def signed_download(run_id):
             "\ufeff" + contents,
             media_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{run_id}-handoff.csv"'},
+        )
+
+
+def current_handoff():
+    """\u53f0\u67b6\u73ed\u5f53\u524d\u751f\u6548\u7684\u4ea4\u63a5\u7a97\uff1a\u5404\u67b6\u6700\u8fd1\u4e00\u6b21\u7b7e\u53d1\u63a5\u66ff\u7684\u7a97\u53e3\u3002"""
+    with Session() as db:
+        rows = []
+        for release in releases.current(db):
+            view = release_view(release)
+            for index, window in enumerate(view["windows"], start=1):
+                rows.append({
+                    "frame": view["frame"], "window": index,
+                    "center_deg": window["center_deg"], "start_deg": window["start_deg"],
+                    "end_deg": window["end_deg"], "wraps_zero": window["wraps_zero"],
+                    "mass": window["mass"], "window_width": view["window_width"],
+                    "run_id": view["run_id"], "reviewer": view["reviewer"],
+                    "released_at": view["released_at"],
+                })
+        return Response(
+            "\ufeff" + render_csv(rows, HANDOFF_KEYS, protect=True),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="handoff-current.csv"'},
         )
